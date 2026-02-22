@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apparent Dip Calculator (Web)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Apparent Dip Calculator</h1>
+    <p class="subtitle">
+      Enter orientation and apparent-dip direction to compute the apparent dip
+      and see a map-view orientation diagram.
+    </p>
+
+    <!-- Orientation Input Mode -->
+    <section class="panel">
+      <h2>1. Plane Orientation</h2>
+      <div class="toggle-row">
+        <span class="toggle-label">Orientation input mode:</span>
+        <label><input type="radio" name="ori_mode" value="azimuth" checked /> Azimuth (Strike azimuth, RHR)</label>
+        <label><input type="radio" name="ori_mode" value="quadrant" /> Quadrant / Dip / Dip Direction</label>
+      </div>
+
+      <!-- Azimuth (RHR) mode -->
+      <div id="ori-azimuth" class="ori-mode active">
+        <div class="field-group">
+          <div class="field">
+            <label for="strike">Strike azimuth (°)</label>
+            <div class="input-with-slider">
+              <input id="strike" type="number" min="0" max="360" step="0.1" />
+              <input id="strike_slider" type="range" min="0" max="360" step="1" />
+            </div>
+            <small>0–360°, clockwise from North</small>
+          </div>
+
+          <div class="field">
+            <label for="dip">True Dip (°)</label>
+            <div class="input-with-slider">
+              <input id="dip" type="number" min="0" max="90" step="0.1" />
+              <input id="dip_slider" type="range" min="0" max="90" step="1" />
+            </div>
+            <small>0–90°</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quadrant mode -->
+      <div id="ori-quadrant" class="ori-mode">
+        <div class="field-group">
+          <div class="field">
+            <label>Strike (Quadrant notation)</label>
+            <div class="quadrant-row">
+              <select id="strike_ns">
+                <option value="N">N</option>
+                <option value="S">S</option>
+              </select>
+              <div class="input-with-slider small">
+                <input id="strike_quad_angle" type="number" min="0" max="90" step="0.1" />
+                <input id="strike_quad_slider" type="range" min="0" max="90" step="1" />
+              </div>
+              <select id="strike_ew">
+                <option value="E">E</option>
+                <option value="W">W</option>
+              </select>
+            </div>
+            <small>Example: N 30 E, S 45 W, etc.</small>
+          </div>
+
+          <div class="field">
+            <label for="dip_quad">True Dip (°)</label>
+            <div class="input-with-slider">
+              <input id="dip_quad" type="number" min="0" max="90" step="0.1" />
+              <input id="dip_quad_slider" type="range" min="0" max="90" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dip_dir_select">Dip Direction (quadrant)</label>
+          <select id="dip_dir_select">
+            <option value="NE">NE</option>
+            <option value="SE">SE</option>
+            <option value="SW">SW</option>
+            <option value="NW">NW</option>
+          </select>
+          <small>
+            Choose which side of the strike the plane dips toward.
+            Dip direction will always be drawn perpendicular (±90°) to strike;
+            the quadrant selects which of the two perpendicular directions to use.
+          </small>
+          <div class="derived-value" id="dip_dir_label">–</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apparent-dip direction input -->
+    <section class="panel">
+      <h2>2. Apparent-Dip Direction</h2>
+      <div class="toggle-row">
+        <span class="toggle-label">Input mode:</span>
+        <label><input type="radio" name="app_mode" value="azimuth" checked /> Apparent dip azimuth (°)</label>
+        <label><input type="radio" name="app_mode" value="angle" /> Angle β between strike and apparent-dip direction</label>
+      </div>
+
+      <div id="app-azimuth" class="app-mode active">
+        <div class="field">
+          <label for="app_az">Apparent Dip Azimuth (°)</label>
+          <div class="input-with-slider">
+            <input id="app_az" type="number" min="0" max="360" step="0.1" />
+            <input id="app_az_slider" type="range" min="0" max="360" step="1" />
+          </div>
+          <small>Direction along which apparent dip is measured.</small>
+        </div>
+      </div>
+
+      <div id="app-angle" class="app-mode">
+        <div class="field">
+          <label for="beta">β: Angle between strike and apparent dip direction (°)</label>
+          <div class="input-with-slider">
+            <input id="beta" type="number" min="0" max="90" step="0.1" />
+            <input id="beta_slider" type="range" min="0" max="90" step="1" />
+          </div>
+          <small>0–90°. Diagram assumes apparent dip direction is β clockwise from strike.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls and results -->
+    <section class="panel">
+      <h2>3. Compute</h2>
+      <div class="buttons">
+        <button id="compute" type="button">Compute Apparent Dip</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+
+      <div id="results">
+        <h3>Results</h3>
+        <p>
+          Apparent Dip:
+          <span id="app_dip_value" class="value">–</span>
+        </p>
+        <p class="note">
+          Azimuth convention: 0° = North, 90° = East, increasing clockwise.
+        </p>
+      </div>
+    </section>
+
+    <!-- Plot -->
+    <section class="panel">
+      <h2>4. Orientation Diagram (Map View)</h2>
+      <canvas id="plot" width="400" height="400">
+        Your browser does not support the HTML5 canvas tag.
+      </canvas>
+      <p class="note">
+        Circle = location; black line = strike; black arrow = dip direction (always ⟂ to strike);
+        red dashed line = apparent dip direction.
+      </p>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
